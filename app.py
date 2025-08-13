@@ -30,6 +30,7 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
 
+
 # Video-Analyssis-Prompt
 vdo_analysis_system_prompt = """
 You are a professional golf caddie and strategy advisor. You’re analyzing drone flyover footage of a single golf hole and providing advice to a mid-handicap amateur golfer preparing to play it.
@@ -200,6 +201,8 @@ def format_weather_inputs_block(
 
 
 def format_player_profile(
+    player_archetypes: str,
+    player_handed : str,
     strengths: Optional[str],
     weaknesses: Optional[str],
     tendencies: Optional[str],
@@ -211,6 +214,8 @@ def format_player_profile(
 ) -> str:
     return f"""
 - Player profile and preferences:
+  - **player_archetypes**: {player_archetypes},
+  - **player_handed**: {player_handed},
   - **Strengths**: {strengths or "Not provided"}
   - **Weaknesses**: {weaknesses or "Not provided"}
   - **Tendencies**: {tendencies or "Not provided"}
@@ -292,9 +297,14 @@ def parse_strategy_text_to_json(raw_text: str) -> dict:
 
 # --- API Endpoint ---
 @app.post("/golf-strategy/")
-async def analyze_golf_hole(video_url: str = Query(..., description="Public video URL or YouTube link"),
+async def analyze_golf_hole(video_url: str = Query(..., description=" Use Public video URL or Not Direct YouTube link"),
                             image: UploadFile = File(...),
+
                             strategy_style: Optional[str] = Query(default=None, description="Aggressive or Conservative"),
+                            player_archetypes: str = Query(default=None, description="Tumbler or Floater or Riser or Knuckler"),
+                            player_handed: str = Query(default=None, description="Left Handed or Right Handed"),
+
+
                             temperature: float = Query(...),
                             temperatureUnit: str = Query(...),
                             apparentTemperature: float = Query(...),
@@ -342,6 +352,8 @@ async def analyze_golf_hole(video_url: str = Query(..., description="Public vide
 
 
     player_profile_block = format_player_profile(
+    player_archetypes,
+    player_handed,
     strengths,
     weaknesses,
     tendencies,
@@ -492,8 +504,10 @@ async def analyze_golf_hole(video_url: str = Query(..., description="Public vide
 
 
 
+
 if __name__ == "__main__":
     uvicorn.run("app:app", host="0.0.0.0", port=8080) 
+
 
 
 
